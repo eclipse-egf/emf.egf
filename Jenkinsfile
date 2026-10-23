@@ -15,7 +15,7 @@ pipeline {
     NIGHTLY_KEY = "${BRANCH_NAME}".replaceFirst(/^v/, "").replaceAll('/','-');
     NIGHTLY_DIR = "/home/data/httpd/download.eclipse.org/egf/nightly/${NIGHTLY_KEY}"
     
-    JACOCO_VERSION = "0.8.8"
+    JACOCO_VERSION = "0.8.15"
 	JACOCO_EXEC_FILE_PATH = '${WORKSPACE}/jacoco.exec'
   }
   stages {

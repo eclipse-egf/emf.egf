@@ -45,7 +45,7 @@
 
 
 		<jacoco.coverage.skip>false</jacoco.coverage.skip>
-		<jacoco.release>0.8.12</jacoco.release>
+		<jacoco.release>0.8.15</jacoco.release>
 		<jacoco.reportPath>./target/jacoco.exec</jacoco.reportPath>
 		<jacoco.includes>org.eclipse.egf.*</jacoco.includes>
 		<jacoco.excludes>org.eclipse.egf.emf.*</jacoco.excludes>
