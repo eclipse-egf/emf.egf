@@ -63,7 +63,7 @@ location jet "https://download.eclipse.org/modeling/m2t/updates/" {
 	org.eclipse.jet.sdk.feature.group lazy
 }
 
-location sirius "https://download.eclipse.org/sirius/updates/milestones/7.5.1rc2/2025-09/" {
+location sirius "https://download.eclipse.org/sirius/updates/releases/7.5.1/2025-09/" {
 	org.eclipse.sirius.runtime.aql.feature.group lazy
 	org.eclipse.sirius.runtime.ide.ui.feature.group lazy
 	org.eclipse.sirius.runtime.ide.xtext.feature.group lazy
@@ -79,6 +79,6 @@ location "https://download.eclipse.org/cbi/updates/license/" {
 	org.eclipse.license.feature.group lazy
 }
 
-location acceleo "https://download.eclipse.org/acceleo/updates/releases/3.7/R201705121344/" {
+location acceleo "https://download.eclipse.org/acceleo/updates/releases/3.7/R202405130857/" {
 	org.eclipse.acceleo.sdk.feature.group lazy
 }
