@@ -29,7 +29,7 @@ try {
 	}
 }
 get-view "Package Explorer" | get-tree | select A | get-menu "New/Other..." | click
-with [get-window "Select a wizard"] {
+with [get-window "New"] {
     get-tree | select "EGF/EGF Activity"
     get-button "Next >" | click
     get-button Finish | click
