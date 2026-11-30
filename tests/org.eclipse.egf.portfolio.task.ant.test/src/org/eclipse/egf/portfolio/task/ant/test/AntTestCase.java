@@ -16,17 +16,27 @@
  */
 package org.eclipse.egf.portfolio.task.ant.test;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.egf.core.producer.InvocationException;
 import org.eclipse.egf.model.fcore.Contract;
 import org.eclipse.egf.model.fcore.ContractContainer;
@@ -69,6 +79,100 @@ public class AntTestCase extends TestCase {
         return new TestSuite(AntTestCase.class);
     }
 
+    public void testArchiveRelativeImportsAndOutputs() throws Exception {
+        Path directory = Files.createTempDirectory("egf ant scripts "); //$NON-NLS-1$
+        Path archive = directory.resolve("example archive.jar"); //$NON-NLS-1$
+        Path buildFile = directory.resolve("build file.xml"); //$NON-NLS-1$
+        Path imported = directory.resolve("imported.xml"); //$NON-NLS-1$
+        String output = directory.getFileName().toString().replace(' ', '-') + ".txt"; //$NON-NLS-1$
+        Path cache = Platform.getStateLocation(Activator.getDefault().getBundle()).toFile().toPath().resolve("ant-archives"); //$NON-NLS-1$
+        try {
+            String build = """
+                    <project default="main">
+                        <import file="imported.xml" />
+                        <target name="main" depends="write" />
+                    </project>
+                    """; //$NON-NLS-1$
+            Files.writeString(buildFile, build);
+            Files.writeString(imported, importedScript(output, "file")); //$NON-NLS-1$
+            invokeScript(buildFile.toUri().toASCIIString());
+            assertEquals("file", Files.readString(directory.resolve(output))); //$NON-NLS-1$
+
+            String archiveURL = "jar:" + archive.toUri().toASCIIString() + "!/scripts/"; //$NON-NLS-1$ //$NON-NLS-2$
+            String script = archiveURL + "build%20file.xml"; //$NON-NLS-1$
+            writeArchive(archive, build, importedScript(output, "first")); //$NON-NLS-1$
+            invokeScript(script);
+            invokeScript(script);
+            assertEquals(List.of("firstfirst"), cachedOutputs(cache, output)); //$NON-NLS-1$
+
+            writeArchive(archive, build, importedScript(output, "second")); //$NON-NLS-1$
+            invokeScript(script);
+            assertEquals(List.of("firstfirst", "second"), cachedOutputs(cache, output)); //$NON-NLS-1$ //$NON-NLS-2$
+
+            String missing = archiveURL + "missing.xml"; //$NON-NLS-1$
+            try {
+                invokeScript(missing);
+                fail("Expected a missing Ant script error."); //$NON-NLS-1$
+            } catch (InvocationException e) {
+                Throwable cause = e;
+                while (cause.getCause() != null) {
+                    cause = cause.getCause();
+                }
+                assertTrue(cause.toString(), cause.getMessage().contains(missing));
+            }
+        } finally {
+            Files.deleteIfExists(directory.resolve(output));
+            Files.deleteIfExists(imported);
+            Files.deleteIfExists(buildFile);
+            Files.deleteIfExists(archive);
+            Files.delete(directory);
+        }
+    }
+
+    private static String importedScript(String output, String message) {
+        return """
+                <project>
+                    <target name="write">
+                        <echo file="%s" append="true" message="%s" />
+                    </target>
+                </project>
+                """.formatted(output, message); //$NON-NLS-1$
+    }
+
+    private static void writeArchive(Path archive, String build, String imported) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+            for (var entry : Map.of("scripts/build file.xml", build, "scripts/imported.xml", imported).entrySet()) { //$NON-NLS-1$ //$NON-NLS-2$
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+            }
+        }
+    }
+
+    private static List<String> cachedOutputs(Path cache, String output) throws IOException {
+        try (var files = Files.find(cache, 3, (path, attributes) -> attributes.isRegularFile() && path.getFileName().toString().equals(output))) {
+            List<String> contents = new ArrayList<>();
+            for (Path file : files.toList()) {
+                contents.add(Files.readString(file));
+            }
+            contents.sort(String::compareTo);
+            return contents;
+        }
+    }
+
+    private static void invokeScript(String implementation) throws InvocationException {
+        Task task = FtaskFactory.eINSTANCE.createTask();
+        task.setImplementation(implementation);
+        task.setKind("ant"); //$NON-NLS-1$
+        IActivityManager<Task> manager = TaskManagerFactory.createProductionManager(Activator.getDefault().getBundle(), task);
+        try {
+            manager.initializeContext();
+            manager.invoke(new NullProgressMonitor());
+        } finally {
+            manager.dispose();
+        }
+    }
+
     /**
      * Test saying hello world.
      */
@@ -84,16 +188,12 @@ public class AntTestCase extends TestCase {
             manager.initializeContext();
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
     }
@@ -113,16 +213,12 @@ public class AntTestCase extends TestCase {
             manager.initializeContext();
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
     }
@@ -142,16 +238,12 @@ public class AntTestCase extends TestCase {
             manager.initializeContext();
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
     }
@@ -183,16 +275,12 @@ public class AntTestCase extends TestCase {
             defaultJMergerValue = manager.getProductionContext().getOutputValue("output_parameter_jmerger", JMerger.class); //$NON-NLS-1$
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
         assertNotSame(manager.getProductionContext().getOutputValue("output_parameter_string", String.class), defaultStringValue); //$NON-NLS-1$
@@ -220,16 +308,12 @@ public class AntTestCase extends TestCase {
             manager.initializeContext();
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
     }
@@ -282,16 +366,12 @@ public class AntTestCase extends TestCase {
 
             manager.invoke(new NullProgressMonitor());
         } catch (Exception e) {
-            Activator.getDefault().logError(e);
-            fail(e.getMessage());
-            return;
+            throw new AssertionError(e);
         } finally {
             try {
                 manager.dispose();
             } catch (Exception e) {
-                Activator.getDefault().logError(e);
-                fail(e.getMessage());
-                return;
+                throw new AssertionError(e);
             }
         }
 
