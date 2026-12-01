@@ -42,6 +42,7 @@ import java.util.zip.ZipFile;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.ProjectHelper;
+import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Platform;
@@ -269,6 +270,9 @@ public class AntScriptEngine {
         // Retrieve the target bundle (either workspace or target) if any
         IPluginModelBase model = PluginRegistry.findModel(pluginID);
         if (model == null) {
+            if (uri.isPlatformPlugin()) {
+                return FileLocator.resolve(new URL(uri.toString()));
+            }
             throw new IOException(NLS.bind("Unable to resolve target plug-in \"{0}\".", pluginID)); //$NON-NLS-1$                    
         }
         // Not sure if it's needed however we are conservative here
