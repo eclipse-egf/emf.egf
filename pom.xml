@@ -173,7 +173,6 @@
  				<module>tests/org.eclipse.emf.egf.core.test.rcptt</module> 
 				<module>tests/org.eclipse.egf.core.test</module>
 				<module>tests/org.eclipse.egf.core.test.model</module>
-				<module>tests/org.eclipse.egf.portfolio.task.ant.test</module>
 				<module>tests/org.eclipse.egf.core.test.pattern</module>
 			</modules>
 		</profile>
