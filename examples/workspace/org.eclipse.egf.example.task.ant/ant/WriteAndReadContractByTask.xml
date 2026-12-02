@@ -11,6 +11,7 @@
 		classname="org.eclipse.egf.example.task.ant.tasks.WriteAndReadContractInTask">
 		<classpath>
 			<pathelement location="${basedir}/bin" />
+			<pathelement location="${basedir}" />
 		</classpath>
 	</taskdef>
 	
