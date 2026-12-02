@@ -15,7 +15,7 @@ pipeline {
     NIGHTLY_KEY = "${BRANCH_NAME}".replaceFirst(/^v/, "").replaceAll('/','-');
     NIGHTLY_DIR = "/home/data/httpd/download.eclipse.org/egf/nightly/${NIGHTLY_KEY}"
     
-    JACOCO_VERSION = "0.8.8"
+    JACOCO_VERSION = "0.8.15"
 	JACOCO_EXEC_FILE_PATH = '${WORKSPACE}/jacoco.exec'
   }
   stages {
@@ -55,7 +55,7 @@ pipeline {
 		  script {
 		    def jacocoPrepareAgent = "-Djacoco.destFile=$JACOCO_EXEC_FILE_PATH -Djacoco.append=true org.jacoco:jacoco-maven-plugin:$JACOCO_VERSION:prepare-agent"
 		    def ignoreTestFailure = "-Dmaven.test.failure.ignore=true"
-		    sh "mvn -Dplatform-version-name=2023-03 ${jacocoPrepareAgent} ${ignoreTestFailure} verify -P tests"
+		    sh "mvn ${jacocoPrepareAgent} ${ignoreTestFailure} verify -P tests"
 		  }
         }
       }

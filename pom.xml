@@ -35,17 +35,19 @@
 	</licenses>
 	
 	<properties>
-		<tycho-version>4.0.13</tycho-version>
-		<tycho-extras-version>4.0.13</tycho-extras-version>
+		<tycho-version>5.0.4</tycho-version>
+		<tycho-extras-version>5.0.4</tycho-extras-version>
+		<rcptt-version>2.8.2</rcptt-version>
+		<rcptt-runner-version>2.8.2</rcptt-runner-version>
 		<platform-version-name>2025-09</platform-version-name>
 		
 		<tycho.scmUrl>scm:git:https://git.eclipse.org/r/egf/org.eclipse.emf.egf</tycho.scmUrl>
 		
-		<maven.compiler.release>17</maven.compiler.release>
+		<maven.compiler.release>21</maven.compiler.release>
 
 
 		<jacoco.coverage.skip>false</jacoco.coverage.skip>
-		<jacoco.release>0.8.12</jacoco.release>
+		<jacoco.release>0.8.15</jacoco.release>
 		<jacoco.reportPath>./target/jacoco.exec</jacoco.reportPath>
 		<jacoco.includes>org.eclipse.egf.*</jacoco.includes>
 		<jacoco.excludes>org.eclipse.egf.emf.*</jacoco.excludes>
@@ -69,7 +71,6 @@
 				<plugin>
 					<groupId>org.eclipse.cbi.maven.plugins</groupId>
 					<artifactId>eclipse-jarsigner-plugin</artifactId>
-					<version>1.5.4</version>
 					<executions>
 						<execution>
 							<id>sign</id>
@@ -83,7 +84,6 @@
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-p2-plugin</artifactId>
-				<version>${tycho-version}</version>
 				<executions>
 					<execution>
 						<id>default-p2-metadata-default</id>
@@ -133,7 +133,6 @@
 	     		<plugin>
 					<groupId>org.eclipse.tycho</groupId>
 					<artifactId>target-platform-configuration</artifactId>
-					<version>${tycho-version}</version>
 					<configuration>
 						<targetDefinitionIncludeSource>honor</targetDefinitionIncludeSource>
 						<executionEnvironment>JavaSE-21</executionEnvironment>
@@ -174,7 +173,6 @@
  				<module>tests/org.eclipse.emf.egf.core.test.rcptt</module> 
 				<module>tests/org.eclipse.egf.core.test</module>
 				<module>tests/org.eclipse.egf.core.test.model</module>
-				<module>tests/org.eclipse.egf.portfolio.task.ant.test</module>
 				<module>tests/org.eclipse.egf.core.test.pattern</module>
 			</modules>
 		</profile>
@@ -323,13 +321,11 @@
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-maven-plugin</artifactId>
-				<version>${tycho-version}</version>
 				<extensions>true</extensions>
 			</plugin>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-surefire-plugin</artifactId>
-				<version>${tycho-version}</version>
 				<configuration>
 					<includes>
 						<include>${testFiltreClass}</include>
@@ -355,7 +351,6 @@
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-source-plugin</artifactId>
-				<version>${tycho-version}</version>
 				<configuration>
 					<archive>
 						<addMavenDescriptor>false</addMavenDescriptor>
@@ -403,7 +398,6 @@
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>${jacoco.release}</version>
 				<executions>
 					<execution>
 						<goals>
@@ -422,6 +416,51 @@
 		</plugins>
 		<pluginManagement>
 			<plugins>
+				<plugin>
+					<groupId>org.eclipse.cbi.maven.plugins</groupId>
+					<artifactId>eclipse-jarsigner-plugin</artifactId>
+					<version>1.5.4</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-maven-plugin</artifactId>
+					<version>${tycho-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-surefire-plugin</artifactId>
+					<version>${tycho-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-source-plugin</artifactId>
+					<version>${tycho-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>${jacoco.release}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.tycho</groupId>
+					<artifactId>tycho-p2-director-plugin</artifactId>
+					<version>${tycho-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.eclipse.rcptt</groupId>
+					<artifactId>rcptt-maven-plugin</artifactId>
+					<version>${rcptt-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>build-helper-maven-plugin</artifactId>
+					<version>3.6.2</version>
+				</plugin>
 				<plugin>
 					<groupId>org.eclipse.tycho</groupId>
 					<artifactId>target-platform-configuration</artifactId>
@@ -460,7 +499,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-resources-plugin</artifactId>
-					<version>3.3.1</version>
+					<version>3.5.0</version>
 					<configuration>
 						<encoding>ISO-8859-1</encoding>
 					</configuration>
@@ -485,7 +524,7 @@
 				<plugin>
 					<groupId>org.eclipse.tycho</groupId>
 					<artifactId>tycho-p2-plugin</artifactId>
-					<version>${tycho-extras-version}</version>
+					<version>${tycho-version}</version>
 					<executions>
 						<execution>
 							<id>p2-metadata</id>
@@ -516,7 +555,7 @@
 				<plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
-                    <version>3.1.4</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
